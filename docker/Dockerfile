@@ -5,7 +5,7 @@ RUN curl -sSfL https://ollama.com/install.sh | sh
 RUN mkdir /app
 WORKDIR /app
 RUN python3 -m venv tai
-RUN . tai/bin/activate && pip install "gradio<6.0"
+RUN . tai/bin/activate && pip install "gradio<6.0" anthropic ollama
 COPY start.sh /
 COPY src /app
 ENTRYPOINT [ "bash", "/start.sh" ]

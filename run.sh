@@ -35,6 +35,7 @@ if [ "$USE_ANTHOPIC" ]; then
         echo "ANTHROPIC_API_KEY not set"
         exit 1;
     fi
+    vars+=( -e ANTHROPIC_API_KEY="$ANTHOPIC_API_KEY" )
 fi
 
 echo "🤖 Settings Established, Checking Build"
@@ -51,8 +52,8 @@ fi
 
 vars+=(-e TAI_OLLAMA=$USE_OLLAMA )
 vars+=(-e TAI_ANTHROPIC=$USE_ANTHROPIC )
-# expose service on 8080
-vars+=(-p 8080:8080 )
+# expose service on 8090
+vars+=(-p 8090:8090 )
 vars+=(--name  tai_chatbot )
 # use local cache of images
 vars+=(-v /usr/share/ollama/.ollama:/root/.ollama )
