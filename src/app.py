@@ -1,11 +1,14 @@
 #!/bin/env python3
+# tai_chatbot/app.py - implements a simple chatbot with hardcoded messages
 
 import gradio as gr
 from argparse import ArgumentParser
 import logging
 
+logging.basicConfig( level=logging.INFO )
 logger = logging.getLogger(__name__)
 
+# hardcoded chatbot questions and associated answers
 hardcoded = [
         {
             "question": "What does the eligibility verification agent (EVA) do?",
@@ -39,10 +42,15 @@ is_ollama = False
 backend = None
 history = []
 
-def handle_response( message:str, history: list[dict]) -> str:
+from copy import deepcopy
+
+# gradio callback trigged on user message from frontend
+def handle_response( message:str, gr_history: list[dict]) -> str:
     logger.info(f"Message is {message}")
 
+    # handle hardcoded.
     if message in map( lambda hc: hc["question"], hardcoded ):
+        # synthesize as conversation to ensure context for LLM messages.
         history.append({"role":"user","content":message})
         response=next(filter(lambda hc: hc["question"] == message , hardcoded))["answer"]
         history.append({"role":"assistant","content":response})
@@ -57,13 +65,22 @@ def handle_response( message:str, history: list[dict]) -> str:
                     messages=history,
                     think=False
                     )
-
             response = ollama_result.message.content
-            logger.info(f"Response is {response}")
+            history.append({"role":"assistant","content":response})
         else:
-            print(f"Put anthropic here")
-            pass
-    return response 
+            history.append({"role":"user", "content":message})
+            anthropic_result = backend.messages.create(
+                    model="claude-sonnet-4-5-20250929",
+                    max_tokens=1024,
+                    system="You are an assistant for Thoughtful AI",
+                    messages = history
+                    )
+            response = anthropic_result.content[0].text
+            history.append({"role":"assistant","content":response})
+
+
+    logger.info(f"Response is {response}")
+    yield response 
 
 with gr.Blocks(title="Thoughtful AI Customer Support Chatbot",
         theme=gr.themes.Glass()) as tai_chatbot:
@@ -84,8 +101,8 @@ if __name__ == "__main__":
         backend = ollama
         is_ollama = True
     else:
-        import anthopic
-        backend = anthropic
+        import anthropic
+        backend = anthropic.Anthropic()
 
     tai_chatbot.launch(server_port=8090)
 
