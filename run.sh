@@ -30,12 +30,12 @@ if [ "$USE_OLLAMA" -eq "$USE_ANTHROPIC" ]; then
     exit 1;
 fi
 
-if [ "$USE_ANTHOPIC" ]; then
-    if [ -z "$ANTHOPIC_API_KEY" ]; then
+if [ "$USE_ANTHROPIC" -eq 1 ]; then
+    if [[ "${ANTHROPIC_API_KEY}z" == "z" ]]; then
         echo "ANTHROPIC_API_KEY not set"
         exit 1;
     fi
-    vars+=( -e ANTHROPIC_API_KEY="$ANTHOPIC_API_KEY" )
+    vars+=( -e ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" )
 fi
 
 echo "🤖 Settings Established, Checking Build"
@@ -55,7 +55,7 @@ vars+=(-e TAI_ANTHROPIC=$USE_ANTHROPIC )
 # expose service on 8090
 vars+=(-p 8090:8090 )
 vars+=(--name  tai_chatbot )
-# use local cache of images
-vars+=(-v /usr/share/ollama/.ollama:/root/.ollama )
+# use local cache of images (optional)
+#vars+=(-v /usr/share/ollama/.ollama:/root/.ollama )
 
 docker run --rm -it "${vars[@]}" drewaogle/tai_chatbot:1.0

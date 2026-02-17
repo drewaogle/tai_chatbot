@@ -2,7 +2,7 @@
 
 args=()
 
-if [ ! -z "$TAI_OLLAMA" ]; then
+if [ "$TAI_OLLAMA" -ne 0 ]; then
     echo "🤖 Using Ollama, starting server .. "
     ollama serve >/dev/null 2>&1  &
     sleep 2;
@@ -12,7 +12,7 @@ if [ ! -z "$TAI_OLLAMA" ]; then
     echo "🤖 Ok! Ollama ready"
     sleep 2;
     args+=( --backend ollama)
-elif [ ! -z "$TAI_ANTHROPIC"]; then
+elif [ "$TAI_ANTHROPIC" -ne 0 ]; then
     echo "🤖 Using Anthoripic"
     args+=( --backend anthropic)
 fi
